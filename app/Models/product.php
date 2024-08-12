@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Cart;
+use App\Models\category;
+
+class product extends Model
+{
+    use HasFactory;
+
+    public function Category()
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function productphoto()
+    {
+        return $this->hasMany(productphoto::class);
+    }
+
+    protected $fillable = [
+        'name',
+        'description',
+        'imagepath',
+        'quantity',
+        'price',
+        'category_id'
+        
+    ];
+
+    protected $attributes = [
+        'quantity' => 0, // Default value for quantity
+    ];
+
+    public function carts()
+    {
+        return $this->hasMany(Cart::class);
+    }
+
+    public function cart()
+    {
+        return $this->hasOne(Cart::class)->where('user_id', auth()->id());
+    }
+
+  
+}
