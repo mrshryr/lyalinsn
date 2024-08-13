@@ -64,13 +64,11 @@ class ReviewsResource extends Resource
             ])
             ->filters([
                 Tables\Filters\Filter::make('date')
-                ->form([
-                    Forms\Components\DatePicker::make('start_date')->label('Start Date'),
-                    Forms\Components\DatePicker::make('end_date')->label('End Date'),
-                ])
-                ->query(fn (Builder $query, array $data) => $query
-                    ->whereBetween('created_at', [$data['start_date'], $data['end_date']])
-                ),
+                    ->form([
+                        Forms\Components\DatePicker::make('start_date')->label('Start Date'),
+                        Forms\Components\DatePicker::make('end_date')->label('End Date'),
+                    ])
+                 
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
