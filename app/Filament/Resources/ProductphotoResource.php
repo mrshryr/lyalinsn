@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ProductphotoResource\Pages;
 use App\Filament\Resources\ProductphotoResource\RelationManagers;
 use App\Models\Productphoto;
+use App\Models\Product;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -23,12 +24,16 @@ class ProductphotoResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Textarea::make('imagepath')
-                    ->required()
-                    ->columnSpanFull(),
-                Forms\Components\TextInput::make('product_id')
-                    ->required()
-                    ->numeric(),
+                Forms\Components\FileUpload::make('imagepath')
+                ->image()
+                ->directory('images')
+                ->maxSize(2048)
+                ->nullable()
+                ->deletable(),
+                Forms\Components\Select::make('product_id') // Change TextInput to Select
+                ->relationship('product', 'name') // Specify the relationship and display column
+                ->required(),
+               
             ]);
     }
 
@@ -36,6 +41,7 @@ class ProductphotoResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('imagepath')->disk('public'),
                 Tables\Columns\TextColumn::make('product_id')
                     ->numeric()
                     ->sortable(),
