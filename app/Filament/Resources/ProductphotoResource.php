@@ -12,9 +12,13 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use GalleryJsonMedia\Form\JsonMediaGallery;
+use GalleryJsonMedia\Tables\Columns\JsonMediaColumn;
+
 
 class ProductphotoResource extends Resource
 {
+    
     protected static ?string $model = Productphoto::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
@@ -23,12 +27,16 @@ class ProductphotoResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Textarea::make('imagepath')
-                    ->required()
-                    ->columnSpanFull(),
-                Forms\Components\TextInput::make('product_id')
-                    ->required()
-                    ->numeric(),
+                JsonMediaGallery::make('imagepath')
+                    ->directory('productphotos')
+                    ->image()
+                    ->directory('images')
+                    ->maxSize(2048)
+                    ->nullable()
+                    ->deletable(),
+                    Forms\Components\Select::make('product_id') // Change TextInput to Select
+                    ->relationship('product', 'name') // Specify the relationship and display column
+                    ->required(),
             ]);
     }
 
@@ -36,23 +44,28 @@ class ProductphotoResource extends Resource
     {
         return $table
             ->columns([
+                JsonMediaColumn::make('imagepath')
+                ,
                 Tables\Columns\TextColumn::make('product_id')
-                    ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ->numeric()
+                ->sortable(),
+            Tables\Columns\TextColumn::make('created_at')
+                ->label('Created At')
+                ->dateTime()
+                ->sortable()
+                ->toggleable(isToggledHiddenByDefault: true),
+            Tables\Columns\TextColumn::make('updated_at')
+                ->label('Updated At')
+                ->dateTime()
+                ->sortable()
+                ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 //
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

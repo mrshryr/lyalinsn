@@ -26,6 +26,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        require base_path('app/Helpers/helpers.php');
         $this->registerPolicies();
     }
    
