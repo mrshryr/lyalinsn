@@ -458,6 +458,8 @@
     <script src="{{ asset('assets/js/sticker.js') }}"></script>
     <!-- main js -->
     <script src="{{ asset('assets/js/main.js') }}"></script>
+
+    <x-image-library-scripts />
     
     
 

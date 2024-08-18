@@ -10,15 +10,24 @@
     "require": {
         "php": "^8.2",
         "bezhansalleh/filament-shield": "^3.2",
-        "filament/filament": "^3.2",
+        "blade-ui-kit/blade-heroicons": "^2.4",
+        "blade-ui-kit/blade-icons": "^1.7",
+        "coolsam/modules": "^4.0",
+        "filament/filament": "*",
         "laravel/framework": "^11.0",
         "laravel/jetstream": "^5.1",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "laravel/ui": "^4.5",
         "livewire/livewire": "^3.5",
+        "nwidart/laravel-modules": "^11.0",
+        "outerweb/filament-image-library": "^2.6",
+        "outerweb/filament-translatable-fields": "^2.0",
+        "outerweb/image-library": "^2.5",
         "rmsramos/activitylog": "^1.0",
-        "spatie/laravel-permission": "^6.9"
+        "shuvroroy/filament-spatie-laravel-backup": "^2.2",
+        "spatie/laravel-permission": "^6.9",
+        "spatie/laravel-translatable": "^6.8"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -71,7 +80,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
         }
     },
     "minimum-stability": "stable",
