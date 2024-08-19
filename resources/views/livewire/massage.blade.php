@@ -11,7 +11,6 @@
                 @error('content') <span>{{ $message }}</span> @enderror
             </div>
             <button type="submit">Send</button>
-            <button wire:click="delete({{ $message->id }})">Delete</button> 
         </form>
     </div>
    
