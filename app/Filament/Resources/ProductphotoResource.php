@@ -4,7 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductphotoResource\Pages;
 use App\Filament\Resources\ProductphotoResource\RelationManagers;
-use App\Models\Productphoto;
+use App\Models\productphoto;
+use App\Models\product;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;

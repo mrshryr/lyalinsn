@@ -6,15 +6,20 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Cart;
 use App\Models\category;
+use Spatie\Translatable\HasTranslations;
 
 class product extends Model
 {
     use HasFactory;
+    use HasTranslations;
+
 
     public function Category()
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
+
+    public $translatable = ['image_description']; // Example attribute
 
     public function productphoto()
     {

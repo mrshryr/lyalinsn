@@ -43,28 +43,44 @@
     <!-- responsive -->
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
 
-<style>
-    .site-logo {
+
+ <style>
+      .site-logo {
       position: absolute;
-      top: 0;
+      top: -30px;
       left: 0;
       max-width: 150px;
     }
+    #basket-icon {
+        position: fixed;
+        top: 100px; /* Adjust as needed */
+        left: 20px;
+        transform: translateX(-50%);
+        top: 100px; /* Adjust based on your header's height */
+        transition: top 0.3s ease;
+        z-index: 10; /* Lower than the mobile menu */
+    }
 
-    
-  </style>
-  
+   
+
+    .mobile-menu.active {
+        display: block; /* Show when active */
+    }
+</style>
 
 
 </head>
 
+
 <body>
+  
 
     <div class="parent-container">
         <a href="/">
-            <img src="{{ asset('assets/img/logon (2).png') }}" alt="Site Logo"  style="width: 600px" class="site-logo">
+            <img src="{{ asset('assets/img/logon (2).png') }}" alt="Site Logo" style="width: 600px" class="site-logo">
+           
         </a>
-     </div>
+    </div>
      <br>
      <br>
     <!--PreLoader-->
@@ -168,7 +184,27 @@
                             </ul>
                         </nav>
                          {{--<a class="mobile-show search-bar-icon" href="#"><i class="fas fa-search"></i></a>--}}
-                        <a class="shopping-cart" href="/carrt"><i class="fa fa-shopping-cart"></i>@livewire('carts')</a>
+                         <a class="shopping-cart" href="/carrt" id="basket-icon">
+                            <i class="fa fa-shopping-cart"></i>
+                            @livewire('carts')
+                        </a>
+                        
+                        <script src="{{ asset('assets/js/jquery-1.11.3.min.js') }}"></script>
+    <script>
+        $(document).ready(function() {
+            // Handle mobile menu toggle
+            $('.mobile-menu-toggle').click(function() {
+                $('.mobile-menu').toggleClass('active');
+            });
+
+            $(window).scroll(function() {
+                var scrollTop = $(this).scrollTop();
+                var newTop = Math.max(100 - scrollTop / 5, 80);
+                $('#basket-icon').css('top', newTop + 'px');
+            });
+        });
+    </script>
+                        
                         <div class="mobile-menu"></div>
                         
                         <!-- menu end -->
@@ -422,6 +458,10 @@
     <script src="{{ asset('assets/js/sticker.js') }}"></script>
     <!-- main js -->
     <script src="{{ asset('assets/js/main.js') }}"></script>
+
+    <x-image-library-scripts />
+    
+    
 
 </body>
 

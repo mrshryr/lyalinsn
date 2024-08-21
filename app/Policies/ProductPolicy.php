@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\product;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class ProductPolicy
+class productPolicy
 {
     use HandlesAuthorization;
 
@@ -21,7 +21,7 @@ class ProductPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Product $product): bool
+    public function view(User $user, product $product): bool
     {
         return $user->can('view_product');
     }
@@ -37,7 +37,7 @@ class ProductPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Product $product): bool
+    public function update(User $user, product $product): bool
     {
         return $user->can('update_product');
     }
@@ -45,7 +45,7 @@ class ProductPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Product $product): bool
+    public function delete(User $user, product $product): bool
     {
         return $user->can('delete_product');
     }
@@ -61,7 +61,7 @@ class ProductPolicy
     /**
      * Determine whether the user can permanently delete.
      */
-    public function forceDelete(User $user, Product $product): bool
+    public function forceDelete(User $user, product $product): bool
     {
         return $user->can('force_delete_product');
     }
@@ -77,7 +77,7 @@ class ProductPolicy
     /**
      * Determine whether the user can restore.
      */
-    public function restore(User $user, Product $product): bool
+    public function restore(User $user, product $product): bool
     {
         return $user->can('restore_product');
     }
@@ -93,7 +93,7 @@ class ProductPolicy
     /**
      * Determine whether the user can replicate.
      */
-    public function replicate(User $user, Product $product): bool
+    public function replicate(User $user, product $product): bool
     {
         return $user->can('replicate_product');
     }
