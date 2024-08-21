@@ -19,6 +19,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Filament\Pages\Backups;
 use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
+use EightyNine\FilamentPageAlerts\FilamentPageAlertsPlugin;
+
 
 
 class AdminPanelProvider extends PanelProvider
@@ -65,7 +67,9 @@ class AdminPanelProvider extends PanelProvider
             ->plugin(
                 FilamentSpatieLaravelBackupPlugin::make()
                     ->usingPage(Backups::class)
-            );
-            
+            )
+
+        ->plugin(FilamentPageAlertsPlugin::make())
+        ->spa();
     }
 }

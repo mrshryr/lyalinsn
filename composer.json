@@ -13,6 +13,7 @@
         "blade-ui-kit/blade-heroicons": "^2.4",
         "blade-ui-kit/blade-icons": "^1.7",
         "coolsam/modules": "^4.0",
+        "eightynine/filament-page-alerts": "^3.0",
         "filament/filament": "*",
         "laravel/framework": "^11.0",
         "laravel/jetstream": "^5.1",

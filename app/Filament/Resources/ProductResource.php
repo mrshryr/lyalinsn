@@ -12,6 +12,10 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Actions\CreateAction; // Correct import for CreateAction
+use Filament\Tables\Actions\Action; // Correct import for Action
+use EightyNine\FilamentPageAlerts\PageAlert; // Ensure this is imported
+
 
 class ProductResource extends Resource
 {
@@ -80,7 +84,31 @@ class ProductResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                CreateAction::make(),
+                Action::make('show notification')
+                    ->action(function () {
+                        PageAlert::make()
+                            ->title('Saved successfully')
+                            ->body('Yey.. Your changes have been saved: ' . now())
+                            ->success()
+                            ->send();
+                        PageAlert::make()
+                            ->title('Saved failure')
+                            ->body('Ooops, Your changes have not been saved! ')
+                            ->danger()
+                            ->send();
+                        PageAlert::make()
+                            ->title('This requires your attention')
+                            ->body('Hey there, this is important')
+                            ->warning()
+                            ->url('https://www.google.com', 'Google')
+                            ->send();
+                        PageAlert::make()
+                            ->title('You need to check this out')
+                            ->body('This looks like something worth your attention')
+                            ->info()
+                            ->send();
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
