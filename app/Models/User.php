@@ -14,6 +14,8 @@ use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use BezhanSalleh\FilamentShield\Traits\HasFilamentShield;
+use Edwink\FilamentUserActivity\Traits\UserActivityTrait;
+
 
 class User extends Authenticatable implements FilamentUser
 {
@@ -27,6 +29,7 @@ class User extends Authenticatable implements FilamentUser
     
     use HasRoles;
     use HasPanelShield;
+    use UserActivityTrait;
 
     /**
      * The attributes that are mass assignable.
