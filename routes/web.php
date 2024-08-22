@@ -42,6 +42,9 @@ use App\Http\Controllers\UquController;
 use App\Http\Controllers\OpinionController;
 use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+
 
 
 
@@ -220,6 +223,27 @@ Route::get('/update-product/{id}', function ($id) {
         echo 'Product with ID ' . $id . ' not found.' . PHP_EOL;
     }
 });
+
+//filament
+Route::get('/test-log', function () {
+    Log::info('This is a test log message.');
+    return 'Log message recorded.';
+});
+
+Route::get('/test-config', function () {
+    $tableName = config('filament-user-activity.table.name');
+    if ($tableName) {
+        echo "Table Name: " . $tableName . "<br>";
+        $data = DB::table($tableName)->get();
+        echo "<pre>";
+        print_r($data);
+        echo "</pre>";
+    } else {
+        echo "Table name configuration not set.";
+    }
+});
+
+
 
 
 Route::get('/opinion/{category_id}', [OpinionController::class, 'show'])->name('opinion.route');

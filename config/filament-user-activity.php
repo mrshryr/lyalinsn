@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 // config for Edwink/FilamentUserActivity
 return [
     'model' => \App\Models\User::class,
