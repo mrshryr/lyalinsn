@@ -52,6 +52,11 @@ return [
 
     
 
-    
+    'providers' => [
+    // Other service providers...
+
+    App\Providers\FilamentUserServiceProvider::class,
+],
+
 
 ];
