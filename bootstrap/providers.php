@@ -6,6 +6,7 @@ return [
     App\Providers\BlogPanelProvider::class,
     App\Providers\FilamentAdminPanelProvider::class,
     App\Providers\FilamentServiceProvider::class,
+    App\Providers\FilamentUserServiceProvider::class,
     App\Providers\Filament\AdminPanelProvider::class,
     App\Providers\Filament\AppPanelProvider::class,
     App\Providers\FortifyServiceProvider::class,

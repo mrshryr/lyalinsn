@@ -8,7 +8,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -21,6 +20,8 @@ use App\Filament\Pages\Backups;
 use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
 use EightyNine\FilamentPageAlerts\FilamentPageAlertsPlugin;
 use Edwink\FilamentUserActivity\FilamentUserActivityPlugin;
+use pxlrbt\FilamentEnvironmentIndicator\EnvironmentIndicatorPlugin;
+use Filament\Support\Colors\Color;
 
 
 
@@ -75,6 +76,15 @@ class AdminPanelProvider extends PanelProvider
         ->spa()
         ->plugins([
             FilamentUserActivityPlugin::make()
-        ]);
+        ])
+        ->plugins([
+            EnvironmentIndicatorPlugin::make()
+            ->color(fn () => match (app()->environment()) {
+                'production' => null,
+                'staging' => Color::Orange,
+                default => Color::Blue,
+            })
+        ])
+        ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make());
     }
 }

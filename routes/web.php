@@ -44,6 +44,15 @@ use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\ActiveUserController;
+use App\Http\Controllers\PasswordResetController;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Fortify\NewPasswordController;
+use App\Http\Controllers\PasswordResetTokenController;
+use App\Http\Controllers\PasswordResetStoreController;
+use App\Http\Controllers\PasswordResetCreateController;
+use App\Http\Controllers\PasswordResetEmailController;
+
 
 
 
@@ -244,12 +253,71 @@ Route::get('/test-config', function () {
 });
 
 
+Route::get('/active-users', [ActiveUserController::class, 'index']);
+
+
 
 
 Route::get('/opinion/{category_id}', [OpinionController::class, 'show'])->name('opinion.route');
 
 
 ///
+// Ensure no other route has the name 'password.request'
+// Rename conflicting routes
+// Define routes
+// Check for duplicates or similar names
+//Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+//Route::post('password/reset', [PasswordResetStoreController::class, 'reset'])->name('password.reset.update');
+
+// Check for conflicting names here too
+
+Route::get('password/reset', [
+    'as' => 'password.request',
+    'uses' => 'App\Http\Controllers\Auth\ForgotPasswordController@showLinkRequestForm'
+]);
+
+Route::post('password/reset', [
+    'as' => 'password.reset.update',
+    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@reset'
+]);
+
+Route::get('password/reset/{token}', [
+    'as' => 'password.reset.form',
+    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@showResetForm'
+]);
+
+// Forgot password email route
+Route::post('password/email', [
+    'as' => 'password.email',
+    'uses' => 'App\Http\Controllers\Auth\PasswordResetEmailController@sendResetLinkEmail'
+]);
+
+
+// Password reset request form route
+
+
+// Password reset with token route
+Route::get('password/reset/{token}', [
+    'as' => 'password.reset.token',
+    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@showResetForm'
+]);
+
+// Password reset store route
+
+
+Route::post('my-custom-password/email', [
+    'as' => 'my-custom.password.email',
+    'uses' => 'App\Http\Controllers\Auth\PasswordResetEmailController@sendResetLinkEmail'
+]);
+
+Route::get('my-custom-password/reset', [
+    'as' => 'my-custom.password.request',
+    'uses' => 'App\Http\Controllers\Auth\PasswordResetController@showResetForm'
+]);
+
+//Route::get('my-custom-password/reset', [PasswordResetController::class, 'showResetForm'])->name('my-custom.password.reset.form');
+//Route::post('my-custom-password/reset', [PasswordResetStoreController::class, 'reset'])->name('my-custom.password.reset.update');
+
 
 
 Route::middleware([

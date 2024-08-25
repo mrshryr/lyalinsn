@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser
     use HasRoles;
     use HasPanelShield;
     use UserActivityTrait;
+    
 
     /**
      * The attributes that are mass assignable.
@@ -119,6 +120,12 @@ protected static function booted(): void
         // ...
     });
 }
+
+public function transactions()
+{
+    return $this->hasMany(Transaction::class);
+}
+
 
     
 }
