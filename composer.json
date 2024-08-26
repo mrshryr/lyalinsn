@@ -34,6 +34,7 @@
         "spatie/laravel-permission": "^6.9",
         "spatie/laravel-translatable": "^6.8",
         "stechstudio/filament-impersonate": "^3.13",
+        "tomatophp/filament-artisan": "^1.1",
         "tomatophp/filament-users": "^1.0"
     },
     "require-dev": {

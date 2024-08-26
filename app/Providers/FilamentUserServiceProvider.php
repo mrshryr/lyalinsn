@@ -17,13 +17,7 @@ class FilamentUserServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        FilamentUser::registerAction(Action::make('update'));
-        FilamentUser::registerCreateAction(Action::make('update'));
-        FilamentUser::registerEditAction(Action::make('update'));
-        FilamentUser::registerFormInput(TextInput::make('text'));
-        FilamentUser::registerTableAction(TableAction::make('update'));
-        FilamentUser::registerTableColumn(Column::make('text'));
-        FilamentUser::registerTableFilter(Filter::make('text'));
+      
     }
 
     /**
@@ -31,6 +25,12 @@ class FilamentUserServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        FilamentUser::registerAction(\Filament\Actions\Action::make('update'));
+        FilamentUser::registerCreateAction(\Filament\Actions\Action::make('create'));
+        FilamentUser::registerEditAction(\Filament\Actions\Action::make('edit'));
+        FilamentUser::registerFormInput(\Filament\Forms\Components\TextInput::make('custom_field'));
+        FilamentUser::registerTableAction(\Filament\Tables\Actions\Action::make('custom_action'));
+        FilamentUser::registerTableColumn(\Filament\Tables\Columns\TextColumn::make('custom_column'));
+        FilamentUser::registerTableFilter(\Filament\Tables\Filters\Filter::make('custom_filter'));
     }
 }

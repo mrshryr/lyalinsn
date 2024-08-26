@@ -85,6 +85,8 @@ class AdminPanelProvider extends PanelProvider
                 default => Color::Blue,
             })
         ])
+        ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make())
+        ->plugin(\TomatoPHP\FilamentArtisan\FilamentArtisanPlugin::make())
         ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make());
     }
 }
