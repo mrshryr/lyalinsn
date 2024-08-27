@@ -22,6 +22,10 @@ use EightyNine\FilamentPageAlerts\FilamentPageAlertsPlugin;
 use Edwink\FilamentUserActivity\FilamentUserActivityPlugin;
 use pxlrbt\FilamentEnvironmentIndicator\EnvironmentIndicatorPlugin;
 use Filament\Support\Colors\Color;
+use ShuvroRoy\FilamentSpatieLaravelHealth\FilamentSpatieLaravelHealthPlugin;
+use App\Filament\Pages\HealthCheckResults;
+
+
 
 
 
@@ -87,6 +91,9 @@ class AdminPanelProvider extends PanelProvider
         ])
         ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make())
         ->plugin(\TomatoPHP\FilamentArtisan\FilamentArtisanPlugin::make())
-        ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make());
+        ->plugin( FilamentSpatieLaravelHealthPlugin::make()
+        ->usingPage(HealthCheckResults::class))
+        ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make())
+        ->plugin(\BezhanSalleh\FilamentShield\FilamentShieldPlugin::make());
     }
 }

@@ -26,11 +26,11 @@ class FilamentUserServiceProvider extends ServiceProvider
     public function boot(): void
     {
         FilamentUser::registerAction(\Filament\Actions\Action::make('update'));
-        FilamentUser::registerCreateAction(\Filament\Actions\Action::make('create'));
-        FilamentUser::registerEditAction(\Filament\Actions\Action::make('edit'));
-        FilamentUser::registerFormInput(\Filament\Forms\Components\TextInput::make('custom_field'));
-        FilamentUser::registerTableAction(\Filament\Tables\Actions\Action::make('custom_action'));
-        FilamentUser::registerTableColumn(\Filament\Tables\Columns\TextColumn::make('custom_column'));
-        FilamentUser::registerTableFilter(\Filament\Tables\Filters\Filter::make('custom_filter'));
+        FilamentUser::registerCreateAction(\Filament\Actions\Action::make('update'));
+        FilamentUser::registerEditAction(\Filament\Actions\Action::make('update'));
+        FilamentUser::registerFormInput(\Filament\Forms\Components\TextInput::make('text'));
+        FilamentUser::registerTableAction(\Filament\Tables\Actions\Action::make('update'));
+        FilamentUser::registerTableColumn(\Filament\Tables\Columns\Column::make('text'));
+        FilamentUser::registerTableFilter(\Filament\Tables\Filters\Filter::make('text'));
     }
 }

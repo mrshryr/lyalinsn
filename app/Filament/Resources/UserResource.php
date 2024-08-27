@@ -132,6 +132,7 @@ class UserResource extends Resource
                 ActionGroup::make([
                     ViewAction::make(),
                     EditAction::make(),
+                    Impersonate::make(),
                     DeleteAction::make()
                 ]),
             ]);

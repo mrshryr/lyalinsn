@@ -7,6 +7,11 @@ namespace App\Providers;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Spatie\Health\Facades\Health;
+use Spatie\Health\Checks\Checks\OptimizedAppCheck;
+use Spatie\Health\Checks\Checks\DebugModeCheck;
+use Spatie\Health\Checks\Checks\EnvironmentCheck;
+ 
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -26,6 +31,11 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Health::checks([
+            OptimizedAppCheck::new(),
+            DebugModeCheck::new(),
+            EnvironmentCheck::new(),
+        ]);
         $this->registerPolicies();
     }
    

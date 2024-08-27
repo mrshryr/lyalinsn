@@ -30,9 +30,16 @@ class EditUser extends EditRecord
 
     protected function getActions(): array
     {
-        !config('filament-users.impersonate') ?: $ret[] = Impersonate::make()->record($this->getRecord());
-        $ret[] = DeleteAction::make();
+        $actions = [];
 
-        return $ret;
+        // Add the Impersonate action if enabled
+        if (config('filament-users.impersonate')) {
+            $actions[] = Impersonate::make()->record($this->getRecord());
+        }
+
+        // Always include the Delete action
+        $actions[] = DeleteAction::make();
+
+        return $actions;
     }
 }
