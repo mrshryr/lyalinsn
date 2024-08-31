@@ -15,7 +15,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use BezhanSalleh\FilamentShield\Traits\HasFilamentShield;
 use Edwink\FilamentUserActivity\Traits\UserActivityTrait;
-
+use App\Models\UserActivity;
 
 class User extends Authenticatable implements FilamentUser
 {
@@ -119,6 +119,15 @@ protected static function booted(): void
         // ...
     });
 }
+
+
+
+public function activity()
+{
+    return $this->hasOne(UserActivity::class);
+}
+
+
 
     
 }

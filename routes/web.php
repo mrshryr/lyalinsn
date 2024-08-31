@@ -44,15 +44,50 @@ use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\UserActivityController;
 
+use App\Http\Middleware\TrackUserActivity;
+use App\Http\Controllers\DashboardController;
 
 
 
 
 Auth::routes();
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-////uqu
+////uqu///user
 
+
+Route::middleware(['auth', 'track.user.activity'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+});
+
+
+Route::get('/user-activity', [UserActivityController::class, 'index'])->name('user.activity');
+Route::middleware(['web'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+});
+
+
+Route::get('/test-middleware', function () {
+    return 'Middleware Test';
+})->middleware(TrackUserActivity::class);
+
+Route::get('/test-middleware', function () {
+    return 'Middleware Test';
+})->middleware('track.user.activity');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('track.user.activity');
+
+
+
+Route::get('/test-middleware', function () {
+    return 'Middleware Test';
+})->middleware(TrackUserActivity::class);
+
+
+
+//////user
 Route::get('/uqu', [UquController::class, 'Uqu']);
 ////uqu
 Route::get('/', [FirstController::class, 'MainPage']);
