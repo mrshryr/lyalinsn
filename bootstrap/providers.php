@@ -4,6 +4,7 @@ return [
     App\Providers\AppServiceProvider::class,
     App\Providers\AuthServiceProvider::class,
     App\Providers\BlogPanelProvider::class,
+    App\Providers\EventServiceProvider::class,
     App\Providers\FilamentAdminPanelProvider::class,
     App\Providers\FilamentServiceProvider::class,
     App\Providers\FilamentUserServiceProvider::class,

@@ -11,6 +11,8 @@ use Spatie\Health\Facades\Health;
 use Spatie\Health\Checks\Checks\OptimizedAppCheck;
 use Spatie\Health\Checks\Checks\DebugModeCheck;
 use Spatie\Health\Checks\Checks\EnvironmentCheck;
+use Illuminate\Support\Facades\Gate;
+
  
 
 class AuthServiceProvider extends ServiceProvider
@@ -21,9 +23,11 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         User::class => UserPolicy::class,
     ];
+
+    
     public function register(): void
     {
-        //
+       
     }
 
     /**

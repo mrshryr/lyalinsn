@@ -94,6 +94,10 @@ class AdminPanelProvider extends PanelProvider
         ->plugin( FilamentSpatieLaravelHealthPlugin::make()
         ->usingPage(HealthCheckResults::class))
         ->plugin(\TomatoPHP\FilamentUsers\FilamentUsersPlugin::make())
-        ->plugin(\BezhanSalleh\FilamentShield\FilamentShieldPlugin::make());
+        ->plugin(\BezhanSalleh\FilamentShield\FilamentShieldPlugin::make())
+        ->plugins([
+            FilamentUserActivityPlugin::make(),
+        ]);
+
     }
 }

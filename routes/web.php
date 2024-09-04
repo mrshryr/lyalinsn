@@ -52,6 +52,8 @@ use App\Http\Controllers\PasswordResetTokenController;
 use App\Http\Controllers\PasswordResetStoreController;
 use App\Http\Controllers\PasswordResetCreateController;
 use App\Http\Controllers\PasswordResetEmailController;
+use App\Http\Controllers\UserActivityController;
+use App\Http\Middleware\LogUserActivity;
 
 
 
@@ -66,8 +68,22 @@ Route::get('/uqu', [UquController::class, 'Uqu']);
 ////uqu
 Route::get('/', [FirstController::class, 'MainPage']);
 
-Route::get('/product/{catid?}', [FirstController::class, 'GetCategoryProducts']);
+Route::get('/product/{catid?}', [FirstController::class, 'GetCategoryProducts'])->name('product')->middleware(LogUserActivity::class);
 Route::get('/category', [FirstController::class, 'GetAllCategorywithProducts']);
+
+
+
+
+
+
+
+
+
+Route::get('/users', [UserController::class, 'index'])->name('users.index');
+
+
+
+
 
 
 Route::get('/addproduct', [ProductController::class, 'AddProduct'])->middleware(Customauth::class);
@@ -155,16 +171,16 @@ Route::get('/ss', function () {
 
 //livewire
 Route::get('/Prod', [prod::class, 'Prod']);
-Route::get('/prods/{categoryId?}', [Prods::class, 'prods'])->name('category.products');
+Route::get('/prods/{categoryId?}', [Prods::class, 'prods'])->name('category.products')->middleware(LogUserActivity::class);
 Route::get('/categor', [categorController::class, 'Categor']);
-Route::get('/carrt', [CarrtController::class, 'Carrt'])->middleware('auth');
+Route::get('/carrt', [CarrtController::class, 'Carrt'])->middleware('auth')->middleware(LogUserActivity::class);
 Route::get('/productsn/{productid}', [categorController::class, 'Productsn']);
 //
 
 Route::get('/counter', Counter::class);
 
-Route::get('/productn/{productid}', Productn::class);
-Route::get('/productphots/{productid}', productphots::class);
+Route::get('/productn/{productid}', Productn::class)->middleware(LogUserActivity::class);
+Route::get('/productphots/{productid}', productphots::class)->middleware(LogUserActivity::class);
 
 
 //Route::get('/users', UserTable::class);
@@ -181,8 +197,8 @@ Route::get('/poss', Poss::class);
 Route::get('/categorr', Categor::class);
 
 
-Route::get('/Prodapp', Prodapp::class);
-Route::get('/showproduct/{categoryId}', Showproduct::class);
+Route::get('/Prodapp', Prodapp::class)->middleware(LogUserActivity::class);
+Route::get('/showproduct/{categoryId}', Showproduct::class)->middleware(LogUserActivity::class);
 
 //test
 
@@ -253,7 +269,6 @@ Route::get('/test-config', function () {
 });
 
 
-Route::get('/active-users', [ActiveUserController::class, 'index']);
 
 
 
@@ -261,63 +276,9 @@ Route::get('/active-users', [ActiveUserController::class, 'index']);
 Route::get('/opinion/{category_id}', [OpinionController::class, 'show'])->name('opinion.route');
 
 
-///
-// Ensure no other route has the name 'password.request'
-// Rename conflicting routes
-// Define routes
-// Check for duplicates or similar names
-//Route::get('password/reset', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
-//Route::post('password/reset', [PasswordResetStoreController::class, 'reset'])->name('password.reset.update');
-
-// Check for conflicting names here too
-
-Route::get('password/reset', [
-    'as' => 'password.request',
-    'uses' => 'App\Http\Controllers\Auth\ForgotPasswordController@showLinkRequestForm'
-]);
-
-Route::post('password/reset', [
-    'as' => 'password.reset.update',
-    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@reset'
-]);
-
-Route::get('password/reset/{token}', [
-    'as' => 'password.reset.form',
-    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@showResetForm'
-]);
-
-// Forgot password email route
-Route::post('password/email', [
-    'as' => 'password.email',
-    'uses' => 'App\Http\Controllers\Auth\PasswordResetEmailController@sendResetLinkEmail'
-]);
-
-
-// Password reset request form route
-
-
-// Password reset with token route
-Route::get('password/reset/{token}', [
-    'as' => 'password.reset.token',
-    'uses' => 'App\Http\Controllers\Auth\ResetPasswordController@showResetForm'
-]);
-
-// Password reset store route
-
-
-Route::post('my-custom-password/email', [
-    'as' => 'my-custom.password.email',
-    'uses' => 'App\Http\Controllers\Auth\PasswordResetEmailController@sendResetLinkEmail'
-]);
-
-Route::get('my-custom-password/reset', [
-    'as' => 'my-custom.password.request',
-    'uses' => 'App\Http\Controllers\Auth\PasswordResetController@showResetForm'
-]);
 
 //Route::get('my-custom-password/reset', [PasswordResetController::class, 'showResetForm'])->name('my-custom.password.reset.form');
 //Route::post('my-custom-password/reset', [PasswordResetStoreController::class, 'reset'])->name('my-custom.password.reset.update');
-
 
 
 Route::middleware([

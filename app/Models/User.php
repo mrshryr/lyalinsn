@@ -15,6 +15,9 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use BezhanSalleh\FilamentShield\Traits\HasFilamentShield;
 use Edwink\FilamentUserActivity\Traits\UserActivityTrait;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
 
 
 class User extends Authenticatable implements FilamentUser
@@ -121,11 +124,30 @@ protected static function booted(): void
     });
 }
 
-public function transactions()
-{
-    return $this->hasMany(Transaction::class);
-}
+//public function transactions()
+//{
+   // return $this->hasMany(Transaction::class);
+//}
 
 
+//public function activities()
+   // {
+      //  return $this->hasMany(UserActivity::class, 'user_id');
+   // }
+
+    public function isOnline($timeframe = 15)
+    {
+        $lastActivity = DB::table('user_activities')
+            ->where('user_id', $this->id)
+            ->latest('created_at')
+            ->first();
+
+        if ($lastActivity) {
+            $lastSeen = Carbon::parse($lastActivity->created_at);
+            return $lastSeen->greaterThanOrEqualTo(now()->subMinutes($timeframe));
+        }
+
+        return false;
+    }
     
 }
