@@ -17,10 +17,11 @@ use BezhanSalleh\FilamentShield\Traits\HasFilamentShield;
 use Edwink\FilamentUserActivity\Traits\UserActivityTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Filament\Panel;
+use Filament\Models\Contracts\HasName;
 
 
-
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasApiTokens;
     use HasFactory;
@@ -45,6 +46,12 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
     ];
+
+    public function getFilamentName(): string
+    {
+        return "{$this->first_name} {$this->last_name}";
+    }
+   
 
     public function getFilamentAvatarUrl(): ?string
     {
@@ -149,5 +156,12 @@ protected static function booted(): void
 
         return false;
     }
+
+    public function messages()
+{
+    return $this->hasMany(Message::class);
+}
+
+    
     
 }

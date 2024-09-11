@@ -135,6 +135,7 @@ class UserResource extends Resource
                     Impersonate::make(),
                     DeleteAction::make()
                 ]),
+                
             ]);
         return $table;
     }

@@ -7,11 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Cart;
 use App\Models\category;
 use Spatie\Translatable\HasTranslations;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class product extends Model
 {
     use HasFactory;
     use HasTranslations;
+    use SoftDeletes;
+
 
 
     public function Category()
@@ -25,6 +29,7 @@ class product extends Model
     {
         return $this->hasMany(productphoto::class);
     }
+    
 
     protected $fillable = [
         'name',

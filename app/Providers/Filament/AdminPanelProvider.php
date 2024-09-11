@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
@@ -97,7 +98,17 @@ class AdminPanelProvider extends PanelProvider
         ->plugin(\BezhanSalleh\FilamentShield\FilamentShieldPlugin::make())
         ->plugins([
             FilamentUserActivityPlugin::make(),
-        ]);
+            
+        ]) ->loginRouteSlug('login')
+        ->registrationRouteSlug('register')
+        ->passwordResetRoutePrefix('password-reset')
+        ->passwordResetRequestRouteSlug('request')
+        ->passwordResetRouteSlug('reset')
+        ->emailVerificationRoutePrefix('email-verification')
+        ->emailVerificationPromptRouteSlug('prompt')
+        ->emailVerificationRouteSlug('verify')
+        ->authPasswordBroker('users');
+        
 
     }
 }

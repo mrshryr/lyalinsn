@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Tables\Actions\CreateAction; // Correct import for CreateAction
 use Filament\Tables\Actions\Action; // Correct import for Action
 use EightyNine\FilamentPageAlerts\PageAlert; // Ensure this is imported
+use Filament\Actions;
+
 
 
 class ProductResource extends Resource
@@ -81,7 +83,7 @@ class ProductResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\TrashedFilter::make(),
             ])
             ->actions([
                 CreateAction::make(),
@@ -108,11 +110,22 @@ class ProductResource extends Resource
                             ->body('This looks like something worth your attention')
                             ->info()
                             ->send();
+                            
                     }),
+                    Tables\Actions\DeleteAction::make(),
+            Tables\Actions\ForceDeleteAction::make(),
+            Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    
+                ]),
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\ForceDeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
+                    // ...
                 ]),
             ]);
     }
@@ -123,6 +136,17 @@ class ProductResource extends Resource
             //
         ];
     }
+
+    
+    public static function getEloquentQuery(): Builder
+{
+    return parent::getEloquentQuery()
+        ->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+}
+
+
 
     public static function getPages(): array
     {

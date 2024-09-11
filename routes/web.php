@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\OurEvent;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\FirstController;
@@ -16,6 +17,8 @@ use App\Http\Middleware\AdminMiddleware;
 use App\Models\category;
 use App\Models\product;
 use App\Models\Cart;
+use App\Models\ChatMessage;
+use App\Models\User;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Middleware\Customauth;
 use App\Http\Middleware\CheckRoleMiddleware;
@@ -54,6 +57,7 @@ use App\Http\Controllers\PasswordResetCreateController;
 use App\Http\Controllers\PasswordResetEmailController;
 use App\Http\Controllers\UserActivityController;
 use App\Http\Middleware\LogUserActivity;
+use App\Events\MessageSent;
 
 
 
@@ -66,7 +70,7 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 Route::get('/uqu', [UquController::class, 'Uqu']);
 ////uqu
-Route::get('/', [FirstController::class, 'MainPage']);
+Route::get('/', [FirstController::class, 'MainPage'])->name('Category')->middleware(LogUserActivity::class);
 
 Route::get('/product/{catid?}', [FirstController::class, 'GetCategoryProducts'])->name('product')->middleware(LogUserActivity::class);
 Route::get('/category', [FirstController::class, 'GetAllCategorywithProducts']);
@@ -172,9 +176,9 @@ Route::get('/ss', function () {
 //livewire
 Route::get('/Prod', [prod::class, 'Prod']);
 Route::get('/prods/{categoryId?}', [Prods::class, 'prods'])->name('category.products')->middleware(LogUserActivity::class);
-Route::get('/categor', [categorController::class, 'Categor']);
-Route::get('/carrt', [CarrtController::class, 'Carrt'])->middleware('auth')->middleware(LogUserActivity::class);
-Route::get('/productsn/{productid}', [categorController::class, 'Productsn']);
+Route::get('/categor', [categorController::class, 'Categor'])->middleware(LogUserActivity::class);
+Route::get('/carrt', [CarrtController::class, 'Carrt'])->name('carrt')->middleware('auth')->middleware(LogUserActivity::class);
+Route::get('/productsn/{productid}', [categorController::class, 'Productsn'])->name('Productmy')->middleware(LogUserActivity::class);
 //
 
 Route::get('/counter', Counter::class);
@@ -289,4 +293,75 @@ Route::middleware([
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+});
+
+//reverb 
+
+Route::get('/fire-ourevent',function (){
+
+    event(new OurEvent('hello,world'));
+
+    return 'Our Event has been fired ';
+});
+
+Route::get('/chat/{friend}', function (User $friend) {
+    return view('chat', [
+        'friend' => $friend
+    ]);
+})->middleware(['auth'])->name('chat');
+
+
+
+Route::get('/messages/{friend}', function (User $friend) {
+    return ChatMessage::where(function ($query) use ($friend) {
+        $query->where('sender_id', auth()->id())
+            ->where('receiver_id', $friend->id);
+    })->orWhere(function ($query) use ($friend) {
+        $query->where('sender_id', $friend->id)
+            ->where('receiver_id', auth()->id());
+    })->with(['sender', 'receiver'])
+    ->orderBy('id', 'asc')
+    ->get();
+})->middleware('auth');
+
+
+Route::post('/messages/{friend}', function (User $friend) {
+    $message =ChatMessage::create([
+        'sender_id' => auth()->id(),
+        'receiver_id' => $friend->id,
+        'text' => request('message')
+    ]);
+
+    event(new MessageSent($message));
+
+    return $message;
+})->middleware('auth');
+
+
+
+Route::get('/messages/{friend}', function (User $friend) {
+    return ChatMessage::query()
+        ->where(function ($query) use ($friend) {
+            $query->where('sender_id', auth()->id())
+                ->where('receiver_id', $friend->id);
+        })
+        ->orWhere(function ($query) use ($friend) {
+            $query->where('sender_id', $friend->id)
+                ->where('receiver_id', auth()->id());
+        })
+        ->with(['sender', 'receiver'])
+        ->orderBy('id', 'asc')
+        ->get();
+})->middleware(['auth']);
+
+Route::post('/messages/{friend}', function (User $friend) {
+    $message = ChatMessage::create([
+        'sender_id' => auth()->id(),
+        'receiver_id' => $friend->id,
+        'text' => request()->input('message')
+    ]);
+ 
+    event(new MessageSent($message));
+ 
+    return $message;
 });
