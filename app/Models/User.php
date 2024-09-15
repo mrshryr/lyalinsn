@@ -15,9 +15,9 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use BezhanSalleh\FilamentShield\Traits\HasFilamentShield;
 use Edwink\FilamentUserActivity\Traits\UserActivityTrait;
-use App\Models\UserActivity;
 
-class User extends Authenticatable implements FilamentUser
+
+class User extends Authenticatable implements FilamentUser, HasName
 {
     use HasApiTokens;
     use HasFactory;
@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser
     use HasRoles;
     use HasPanelShield;
     use UserActivityTrait;
+    
 
     /**
      * The attributes that are mass assignable.
@@ -41,6 +42,12 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
     ];
+
+    public function getFilamentName(): string
+    {
+        return "{$this->first_name} {$this->last_name}";
+    }
+   
 
     public function getFilamentAvatarUrl(): ?string
     {
@@ -119,15 +126,6 @@ protected static function booted(): void
         // ...
     });
 }
-
-
-
-public function activity()
-{
-    return $this->hasOne(UserActivity::class);
-}
-
-
 
     
 }

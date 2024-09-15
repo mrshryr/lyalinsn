@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\OurEvent;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\FirstController;
@@ -16,6 +17,8 @@ use App\Http\Middleware\AdminMiddleware;
 use App\Models\category;
 use App\Models\product;
 use App\Models\Cart;
+use App\Models\ChatMessage;
+use App\Models\User;
 use App\Http\Controllers\LocalizationController;
 use App\Http\Middleware\Customauth;
 use App\Http\Middleware\CheckRoleMiddleware;
@@ -44,7 +47,6 @@ use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\UserActivityController;
 
 use App\Http\Middleware\TrackUserActivity;
 use App\Http\Controllers\DashboardController;
@@ -90,10 +92,24 @@ Route::get('/test-middleware', function () {
 //////user
 Route::get('/uqu', [UquController::class, 'Uqu']);
 ////uqu
-Route::get('/', [FirstController::class, 'MainPage']);
+Route::get('/', [FirstController::class, 'MainPage'])->name('Category')->middleware(LogUserActivity::class);
 
-Route::get('/product/{catid?}', [FirstController::class, 'GetCategoryProducts']);
+Route::get('/product/{catid?}', [FirstController::class, 'GetCategoryProducts'])->name('product')->middleware(LogUserActivity::class);
 Route::get('/category', [FirstController::class, 'GetAllCategorywithProducts']);
+
+
+
+
+
+
+
+
+
+Route::get('/users', [UserController::class, 'index'])->name('users.index');
+
+
+
+
 
 
 Route::get('/addproduct', [ProductController::class, 'AddProduct'])->middleware(Customauth::class);
@@ -181,16 +197,16 @@ Route::get('/ss', function () {
 
 //livewire
 Route::get('/Prod', [prod::class, 'Prod']);
-Route::get('/prods/{categoryId?}', [Prods::class, 'prods'])->name('category.products');
-Route::get('/categor', [categorController::class, 'Categor']);
-Route::get('/carrt', [CarrtController::class, 'Carrt'])->middleware('auth');
-Route::get('/productsn/{productid}', [categorController::class, 'Productsn']);
+Route::get('/prods/{categoryId?}', [Prods::class, 'prods'])->name('category.products')->middleware(LogUserActivity::class);
+Route::get('/categor', [categorController::class, 'Categor'])->middleware(LogUserActivity::class);
+Route::get('/carrt', [CarrtController::class, 'Carrt'])->name('carrt')->middleware('auth')->middleware(LogUserActivity::class);
+Route::get('/productsn/{productid}', [categorController::class, 'Productsn'])->name('Productmy')->middleware(LogUserActivity::class);
 //
 
 Route::get('/counter', Counter::class);
 
-Route::get('/productn/{productid}', Productn::class);
-Route::get('/productphots/{productid}', productphots::class);
+Route::get('/productn/{productid}', Productn::class)->middleware(LogUserActivity::class);
+Route::get('/productphots/{productid}', productphots::class)->middleware(LogUserActivity::class);
 
 
 //Route::get('/users', UserTable::class);
@@ -207,8 +223,8 @@ Route::get('/poss', Poss::class);
 Route::get('/categorr', Categor::class);
 
 
-Route::get('/Prodapp', Prodapp::class);
-Route::get('/showproduct/{categoryId}', Showproduct::class);
+Route::get('/Prodapp', Prodapp::class)->middleware(LogUserActivity::class);
+Route::get('/showproduct/{categoryId}', Showproduct::class)->middleware(LogUserActivity::class);
 
 //test
 
@@ -281,10 +297,14 @@ Route::get('/test-config', function () {
 
 
 
+
+
 Route::get('/opinion/{category_id}', [OpinionController::class, 'show'])->name('opinion.route');
 
 
-///
+
+//Route::get('my-custom-password/reset', [PasswordResetController::class, 'showResetForm'])->name('my-custom.password.reset.form');
+//Route::post('my-custom-password/reset', [PasswordResetStoreController::class, 'reset'])->name('my-custom.password.reset.update');
 
 
 Route::middleware([
@@ -296,3 +316,126 @@ Route::middleware([
         return view('dashboard');
     })->name('dashboard');
 });
+
+//reverb 
+
+//Route::get('/fire-ourevent',function (){
+
+  //  event(new OurEvent('hello,world'));
+
+  //  return 'Our Event has been fired ';
+//});
+
+//Route::get('/chat/{friend}', function (User $friend) {
+ //   return view('chat', [
+//        'friend' => $friend
+ //   ]);
+//})->middleware(['auth'])->name('chat');
+
+
+
+//Route::get('/messages/{friend}', function (User $friend) {
+    //return ChatMessage::where(function ($query) use ($friend) {
+       // $query->where('sender_id', auth()->id())
+       //     ->where('receiver_id', $friend->id);
+   // })->orWhere(function ($query) use ($friend) {
+     //   $query->where('sender_id', $friend->id)
+      //      ->where('receiver_id', auth()->id());
+  //  })->with(['sender', 'receiver'])
+   // ->orderBy('id', 'asc')
+  //  ->get();
+//})->middleware('auth');
+
+
+//Route::post('/messages/{friend}', function (User $friend) {
+   // $message =ChatMessage::create([
+    //    'sender_id' => auth()->id(),
+     //   'receiver_id' => $friend->id,
+     //   'text' => request('message')
+   // ]);
+
+    //event(new MessageSent($message));
+
+  //  return $message;
+//})->middleware('auth');
+
+
+
+//Route::get('/messages/{friend}', function (User $friend) {
+    //return ChatMessage::query()
+       // ->where(function ($query) use ($friend) {
+       //     $query->where('sender_id', auth()->id())
+      //          ->where('receiver_id', $friend->id);
+      //  })
+      //  ->orWhere(function ($query) use ($friend) {
+     //       $query->where('sender_id', $friend->id)
+        //        ->where('receiver_id', auth()->id());
+       // })
+        //->with(['sender', 'receiver'])
+        //->orderBy('id', 'asc')
+       // ->get();
+//})->middleware(['auth']);
+
+//Route::post('/messages/{friend}', function (User $friend) {
+  //  $message = ChatMessage::create([
+      //  'sender_id' => auth()->id(),
+      //  'receiver_id' => $friend->id,
+      //  'text' => request()->input('message')
+   // ]);
+ 
+    //event(new MessageSent($message));
+ ///
+   // return $message;
+//});
+
+
+Route::get('/chat/{friend}', function (User $friend) {
+    return view('chat', [
+        'friend' => $friend, // The friend (doctor or student) you are chatting with
+    ]);
+})->middleware('auth')->name('chat');
+
+// Fetch messages between the authenticated user and the selected friend
+Route::get('/messages/{friend}', function (User $friend) {
+    return ChatMessage::query()
+        ->where(function ($query) use ($friend) {
+            $query->where('sender_id', auth()->id())  // Authenticated user is the sender
+                  ->where('receiver_id', $friend->id); // Friend is the receiver
+        })
+        ->orWhere(function ($query) use ($friend) {
+            $query->where('sender_id', $friend->id)  // Friend is the sender
+                  ->where('receiver_id', auth()->id()); // Authenticated user is the receiver
+        })
+        ->with(['sender', 'receiver']) // Load sender and receiver relationships
+        ->orderBy('created_at', 'asc')
+        ->get();
+})->middleware('auth');
+
+// Post a new message from authenticated user to the selected friend
+Route::post('/messages/{friend}', function (User $friend) {
+    $message = ChatMessage::create([
+        'sender_id' => auth()->id(),
+        'receiver_id' => $friend->id,
+        'text' => request('message')
+    ]);
+
+    event(new MessageSent($message)); // Trigger event for real-time broadcasting
+
+    return $message;
+})->middleware('auth');
+
+
+//Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+//Route::get('/messages/create', [MessageController::class, 'create'])->name('messages.create');
+//Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
+
+Route::get('/messages/{friendId}', [MessageController::class, 'fetchMessages']);
+Route::post('/messages/{friendId}', [MessageController::class, 'sendMessage']);
+
+
+Route::middleware('auth:sanctum')->get('/messages/{friendId}', [MessageController::class, 'getMessages']);
+
+Route::middleware('auth')->get('/messages/{friendId}', [MessageController::class, 'getMessages']);
+
+
+

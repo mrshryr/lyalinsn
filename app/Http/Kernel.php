@@ -5,6 +5,7 @@ namespace App\Http;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 
+
 class Kernel extends HttpKernel
 {
 
@@ -17,6 +18,8 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \Edwink\FilamentUserActivity\Http\Middleware\RecordUserActivity::class,
+        \App\Http\Middleware\LogUserActivity::class,
+       
         
     ];
     
@@ -31,9 +34,6 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\SetLocale::class, 
-            \Edwink\FilamentUserActivity\Http\Middleware\RecordUserActivity::class,
-            \App\Http\Middleware\TrackUserActivity::class,
-            \App\Http\Middleware\LogUserActivity::class,
         ],
 
         'api' => [
@@ -56,7 +56,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'customauth' => \App\Http\Middleware\Customauth::class,
         'checkrol' => \App\Http\Middleware\CheckRoleMiddleware::class,
-        'track.user.activity' => \App\Http\Middleware\TrackUserActivity::class,
         
     ];
     

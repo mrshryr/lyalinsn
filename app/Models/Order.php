@@ -14,4 +14,10 @@ class Order extends Model
     {
         return $this->hasMany(orderdetails::class);
     }
+
+    public function transactions()
+{
+    return $this->hasMany(Transaction::class);
+}
+
 }
