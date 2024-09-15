@@ -4,9 +4,8 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use App\Models\ChatMessage;
@@ -15,32 +14,33 @@ class MessageSent implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    public $sender;
     public $message;
-
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(public ChatMessage $message)
+    public $time;
+    public function __construct($sender, $message, $time)
     {
-        //
+        $this->sender = $sender;
+        $this->message = $message;
+        $this->time = $time;
     }
 
-    /**
-     * Get the channels the event should broadcast on.
-     *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
-     */
-    public function broadcastOn(): array
+    public function broadcastOn()
     {
-        return [
-            new Channel("chat.{$this->message->receiver_id}"),
-        ];
+        // Broadcasting the message to a private channel between sender and receiver
+        return new PrivateChannel('chat.' . $this->message->sender_id . '.' . $this->message->receiver_id);
+
+
     }
 
     public function broadcastWith()
     {
-        return ['message' => $this->message];
+        return [
+            'sender' => [
+                'id' => $this->message->sender->id,
+                'name' => $this->message->sender->name,
+            ],
+            'message' => $this->message->text,
+            'time' => $this->message->created_at->format('H:i')
+        ];
     }
-
-
 }

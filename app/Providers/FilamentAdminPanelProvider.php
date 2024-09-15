@@ -21,6 +21,7 @@ class FilamentAdminPanelProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        
     
     }
 }

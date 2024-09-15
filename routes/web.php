@@ -58,6 +58,7 @@ use App\Http\Controllers\PasswordResetEmailController;
 use App\Http\Controllers\UserActivityController;
 use App\Http\Middleware\LogUserActivity;
 use App\Events\MessageSent;
+use App\Http\Controllers\MessageController;
 
 
 
@@ -297,71 +298,123 @@ Route::middleware([
 
 //reverb 
 
-Route::get('/fire-ourevent',function (){
+//Route::get('/fire-ourevent',function (){
 
-    event(new OurEvent('hello,world'));
+  //  event(new OurEvent('hello,world'));
 
-    return 'Our Event has been fired ';
-});
+  //  return 'Our Event has been fired ';
+//});
+
+//Route::get('/chat/{friend}', function (User $friend) {
+ //   return view('chat', [
+//        'friend' => $friend
+ //   ]);
+//})->middleware(['auth'])->name('chat');
+
+
+
+//Route::get('/messages/{friend}', function (User $friend) {
+    //return ChatMessage::where(function ($query) use ($friend) {
+       // $query->where('sender_id', auth()->id())
+       //     ->where('receiver_id', $friend->id);
+   // })->orWhere(function ($query) use ($friend) {
+     //   $query->where('sender_id', $friend->id)
+      //      ->where('receiver_id', auth()->id());
+  //  })->with(['sender', 'receiver'])
+   // ->orderBy('id', 'asc')
+  //  ->get();
+//})->middleware('auth');
+
+
+//Route::post('/messages/{friend}', function (User $friend) {
+   // $message =ChatMessage::create([
+    //    'sender_id' => auth()->id(),
+     //   'receiver_id' => $friend->id,
+     //   'text' => request('message')
+   // ]);
+
+    //event(new MessageSent($message));
+
+  //  return $message;
+//})->middleware('auth');
+
+
+
+//Route::get('/messages/{friend}', function (User $friend) {
+    //return ChatMessage::query()
+       // ->where(function ($query) use ($friend) {
+       //     $query->where('sender_id', auth()->id())
+      //          ->where('receiver_id', $friend->id);
+      //  })
+      //  ->orWhere(function ($query) use ($friend) {
+     //       $query->where('sender_id', $friend->id)
+        //        ->where('receiver_id', auth()->id());
+       // })
+        //->with(['sender', 'receiver'])
+        //->orderBy('id', 'asc')
+       // ->get();
+//})->middleware(['auth']);
+
+//Route::post('/messages/{friend}', function (User $friend) {
+  //  $message = ChatMessage::create([
+      //  'sender_id' => auth()->id(),
+      //  'receiver_id' => $friend->id,
+      //  'text' => request()->input('message')
+   // ]);
+ 
+    //event(new MessageSent($message));
+ ///
+   // return $message;
+//});
+
 
 Route::get('/chat/{friend}', function (User $friend) {
     return view('chat', [
-        'friend' => $friend
+        'friend' => $friend, // The friend (doctor or student) you are chatting with
     ]);
-})->middleware(['auth'])->name('chat');
+})->middleware('auth')->name('chat');
 
-
-
+// Fetch messages between the authenticated user and the selected friend
 Route::get('/messages/{friend}', function (User $friend) {
-    return ChatMessage::where(function ($query) use ($friend) {
-        $query->where('sender_id', auth()->id())
-            ->where('receiver_id', $friend->id);
-    })->orWhere(function ($query) use ($friend) {
-        $query->where('sender_id', $friend->id)
-            ->where('receiver_id', auth()->id());
-    })->with(['sender', 'receiver'])
-    ->orderBy('id', 'asc')
-    ->get();
+    return ChatMessage::query()
+        ->where(function ($query) use ($friend) {
+            $query->where('sender_id', auth()->id())  // Authenticated user is the sender
+                  ->where('receiver_id', $friend->id); // Friend is the receiver
+        })
+        ->orWhere(function ($query) use ($friend) {
+            $query->where('sender_id', $friend->id)  // Friend is the sender
+                  ->where('receiver_id', auth()->id()); // Authenticated user is the receiver
+        })
+        ->with(['sender', 'receiver']) // Load sender and receiver relationships
+        ->orderBy('created_at', 'asc')
+        ->get();
 })->middleware('auth');
 
-
+// Post a new message from authenticated user to the selected friend
 Route::post('/messages/{friend}', function (User $friend) {
-    $message =ChatMessage::create([
+    $message = ChatMessage::create([
         'sender_id' => auth()->id(),
         'receiver_id' => $friend->id,
         'text' => request('message')
     ]);
 
-    event(new MessageSent($message));
+    event(new MessageSent($message)); // Trigger event for real-time broadcasting
 
     return $message;
 })->middleware('auth');
 
 
+//Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+//Route::get('/messages/create', [MessageController::class, 'create'])->name('messages.create');
+//Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
 
-Route::get('/messages/{friend}', function (User $friend) {
-    return ChatMessage::query()
-        ->where(function ($query) use ($friend) {
-            $query->where('sender_id', auth()->id())
-                ->where('receiver_id', $friend->id);
-        })
-        ->orWhere(function ($query) use ($friend) {
-            $query->where('sender_id', $friend->id)
-                ->where('receiver_id', auth()->id());
-        })
-        ->with(['sender', 'receiver'])
-        ->orderBy('id', 'asc')
-        ->get();
-})->middleware(['auth']);
+Route::get('/messages/{friendId}', [MessageController::class, 'fetchMessages']);
+Route::post('/messages/{friendId}', [MessageController::class, 'sendMessage']);
 
-Route::post('/messages/{friend}', function (User $friend) {
-    $message = ChatMessage::create([
-        'sender_id' => auth()->id(),
-        'receiver_id' => $friend->id,
-        'text' => request()->input('message')
-    ]);
- 
-    event(new MessageSent($message));
- 
-    return $message;
-});
+
+Route::middleware('auth:sanctum')->get('/messages/{friendId}', [MessageController::class, 'getMessages']);
+
+Route::middleware('auth')->get('/messages/{friendId}', [MessageController::class, 'getMessages']);
+
+
+
