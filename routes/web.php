@@ -47,7 +47,8 @@ use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
-
+use App\Http\Controllers\MessageController;
+use App\Http\Middleware\LogUserActivity;
 use App\Http\Middleware\TrackUserActivity;
 use App\Http\Controllers\DashboardController;
 
