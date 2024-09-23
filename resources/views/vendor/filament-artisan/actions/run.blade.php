@@ -2,7 +2,7 @@
     wire:click="{{ $action->getLivewireClickHandler() }}"
     wire:target="{{ $action->getLivewireTarget() }}"
     x-on:click="{{ $action->getAlpineClickHandler() }}"
-    class="h-full w-full flex flex-col justify-start items-start bg-white dark:bg-gray-900 border dark:border-gray-700 rounded-lg p-4 cursor-pointer transition ease-in-out duration-200"
+    class="h-full w-full flex flex-col justify-start items-start bg-white border rounded-lg p-4 cursor-pointer transition ease-in-out duration-200"
 >
     @if(!$item->error)
         <div class="text-xl mb-2 transition ease-in-out duration-200 font-bold flex justify-start gap-2">
@@ -14,7 +14,7 @@
             </div>
         </div>
 
-        <div class="text-gray-500 dark:text-gray-200">
+        <div class="text-gray-500">
             {{ $item->description }}
         </div>
 
@@ -45,6 +45,6 @@
             </div>
         </div>
 
-        <div class="text-gray-500 dark:text-gray-200">{{ $item->error }}</div>
+        <div class="text-gray-500">{{ $item->error }}</div>
     @endif
 </button>

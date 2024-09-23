@@ -14,33 +14,21 @@ class MessageSent implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $sender;
-    public $message;
-    public $time;
-    public function __construct($sender, $message, $time)
+   
+    public function __construct(public ChatMessage $message)
     {
-        $this->sender = $sender;
-        $this->message = $message;
-        $this->time = $time;
+        //
     }
 
-    public function broadcastOn()
-    {
-        // Broadcasting the message to a private channel between sender and receiver
-        return new PrivateChannel('chat.' . $this->message->sender_id . '.' . $this->message->receiver_id);
-
-
-    }
-
-    public function broadcastWith()
+    /**
+     * Get the channels the event should broadcast on.
+     *
+     * @return array<int, \Illuminate\Broadcasting\Channel>
+     */
+    public function broadcastOn(): array
     {
         return [
-            'sender' => [
-                'id' => $this->message->sender->id,
-                'name' => $this->message->sender->name,
-            ],
-            'message' => $this->message->text,
-            'time' => $this->message->created_at->format('H:i')
+            new PrivateChannel("chat.{$this->message->receiver_id}"),
         ];
     }
 }

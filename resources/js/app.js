@@ -1,12 +1,9 @@
-import './bootstrap'; // Import bootstrap.js for setup
-import toastr from 'toastr'; // Import toastr for notifications
+import './bootstrap';
 
-document.addEventListener('livewire:load', function () {
-    Livewire.on('productAdded', () => {
-        toastr.success('Product added to cart!');
-    });
+import { createApp } from 'vue'
+import ChatComponent from './components/ChatComponent.vue'
 
-    Livewire.on('productRemoved', () => {
-        toastr.error('Product removed from cart!');
-    });
-});
+const app = createApp({});
+
+app.component('chat-component', ChatComponent);
+app.mount('#app');
