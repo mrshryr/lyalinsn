@@ -17,6 +17,7 @@
         "eightynine/filament-page-alerts": "^3.0",
         "filament/filament": "*",
         "igaster/laravel-theme": "^2.0",
+        "kreait/laravel-firebase": "^5.9",
         "laravel/framework": "^11.0",
         "laravel/jetstream": "^5.1",
         "laravel/reverb": "^1.0",

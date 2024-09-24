@@ -11,8 +11,21 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Kreait\Firebase\Factory;
+
 class ProductController extends Controller
 {
+
+    public function index()
+    {
+        $firebase = (new Factory)
+        ->withServiceAccount(__DIR__.'/hazem-3897f-firebase-adminsdk-apcwn-3a9fea4f87.json')
+    ->withDatabaseUri('https://hazem-3897f-default-rtdb.firebaseio.com/');
+        $database = $firebase->createDatabase();
+        $products = $database->getReference('products')->getValue();
+
+        return view('products.index', compact('products'));
+    }
     public function AddProduct()
     {
 

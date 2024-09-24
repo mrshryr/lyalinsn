@@ -56,6 +56,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+//firebase
+Route::get('/productse', [ProductController::class, 'index']);
+
+
 Route::get('/dashboard', function () {
     return view('dashboard', [
         'users' => User::whereNot('id', auth()->id())->get()
