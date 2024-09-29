@@ -97,7 +97,7 @@ Route::post('/messages/{friend}', function (User $friend) {
     broadcast(new MessageSent($message));
 
     return  $message;
-});
+}); 
 
 //Route::post('/messages/{friend}', [ChatController::class, 'store'])
   //  ->middleware(['auth']);

@@ -98,7 +98,7 @@ onMounted(() => {
     axios.get(`/messages/${props.friend.id}`).then((response) => {
         console.log(response.data);
         messages.value = response.data;
-    });
+    }); 
 
     Echo.private(`chat.${props.currentUser.id}`)
         .listen("MessageSent", (response) => {
