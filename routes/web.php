@@ -45,8 +45,8 @@ use App\Http\Controllers\OpinionController;
 use App\Livewire\CategoryProducts;
 use App\Livewire\CategoriesList;
 use App\Http\Controllers\ChatController;
-
-
+use App\Http\Controllers\FirebaseChatController;
+use Kreait\Firebase\Factory;
 
 
 Auth::routes();
@@ -67,42 +67,60 @@ Route::get('/dashboard', function () {
 })->middleware(['auth'])->name('dashboard');
 
 Route::get('/chat/{friend}', function (User $friend) {
+    // Return the chat view, passing the friend object
     return view('chat', [
         'friend' => $friend
     ]);
 })->middleware(['auth'])->name('chat');
 
-Route::get('/messages/{friend}', function (User $friend) {
-    return ChatMessage::query()
-        ->where(function ($query) use ($friend) {
-            $query->where('sender_id', auth()->id())
-                ->where('receiver_id', $friend->id);
-        })
-        ->orWhere(function ($query) use ($friend) {
-            $query->where('sender_id', $friend->id)
-                ->where('receiver_id', auth()->id());
-        })
-       ->with(['sender', 'receiver'])
-       ->orderBy('id', 'asc')
-       ->get();
-})->middleware(['auth']);
+// Retrieve all chat messages between the current user and a friend from Firebase
+Route::get('/messages/{friend}', [FirebaseChatController::class, 'getChatMessages'])
+    ->middleware(['auth']);
 
-Route::post('/messages/{friend}', function (User $friend) {
-    $message = ChatMessage::create([
-        'sender_id' => auth()->id(),
-        'receiver_id' => $friend->id,
-        'text' => request()->input('message')
-    ]);
+// Store a new chat message in Firebase and broadcast it to other users
+Route::post('/messages/{friend}', [FirebaseChatController::class, 'storeChatMessage'])
+    ->middleware(['auth']);
 
-    broadcast(new MessageSent($message));
+// Include authentication routes
+require __DIR__ . '/auth.php';
 
-    return  $message;
-}); 
+//Route::get('/chat/{friend}', function (User $friend) {
+   // return view('chat', [
+    //    'friend' => $friend
+    //]);
+//})->middleware(['auth'])->name('chat');
+
+//Route::get('/messages/{friend}', function (User $friend) {
+    //return ChatMessage::query()
+       // ->where(function ($query) use ($friend) {
+        //    $query->where('sender_id', auth()->id())
+          //      ->where('receiver_id', $friend->id);
+      //  })
+     //   ->orWhere(function ($query) use ($friend) {
+      //      $query->where('sender_id', $friend->id)
+      //          ->where('receiver_id', auth()->id());
+      //  })
+      // ->with(['sender', 'receiver'])
+      // ->orderBy('id', 'asc')
+      // ->get();
+//})->middleware(['auth']);
+
+//Route::post('/messages/{friend}', function (User $friend) {
+ //   $message = ChatMessage::create([
+  //      'sender_id' => auth()->id(),
+  //      'receiver_id' => $friend->id,
+  //      'text' => request()->input('message')
+  //  ]);
+
+  //  broadcast(new MessageSent($message));
+
+ //   return  $message;
+//});
 
 //Route::post('/messages/{friend}', [ChatController::class, 'store'])
   //  ->middleware(['auth']);
 
-require __DIR__ . '/auth.php';
+
 
 
 
@@ -284,12 +302,3 @@ Route::get('/opinion/{category_id}', [OpinionController::class, 'show'])->name('
 ///
 
 
-Route::middleware([
-    'auth:sanctum',
-    config('jetstream.auth_session'),
-    'verified',
-])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-});
