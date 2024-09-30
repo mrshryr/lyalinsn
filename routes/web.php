@@ -66,6 +66,11 @@ Route::get('/dashboard', function () {
     ]);
 })->middleware(['auth'])->name('dashboard');
 
+//Route::post('/messages/{friend}', [ChatController::class, 'store']);
+//Route::get('/messages/{friend}', [ChatController::class, 'index']);
+/////////////
+
+
 Route::get('/chat/{friend}', function (User $friend) {
     // Return the chat view, passing the friend object
     return view('chat', [

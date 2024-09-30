@@ -21,6 +21,7 @@ class FirebaseChatController extends Controller
             
         $this->database = $firebase->createDatabase();
         $this->middleware('auth');
+        
     }
 
     /**
@@ -51,24 +52,25 @@ class FirebaseChatController extends Controller
      * Store a new chat message in Firebase.
      */
     public function storeChatMessage(Request $request, User $friend)
-    {
-        // Validate the incoming message request
-        $validatedData = $request->validate([
-            'message' => 'required|string|max:255',
-        ]);
+{
+    // Validate the incoming message request
+    $validatedData = $request->validate([
+        'message' => 'required|string|max:255',
+    ]);
 
-        $currentUserId = Auth::id();
-        $friendId = $friend->id;
+    $currentUserId = Auth::id();
+    $friendId = $friend->id;
 
-        // Create new chat message data with sender, receiver, and timestamp
-        $chatData = [
-            'sender_id' => $currentUserId,
-            'receiver_id' => $friendId,
-            'message' => $validatedData['message'],
-            'timestamp' => now()->timestamp, // Use timestamp for sorting in Firebase
-        ];
+    // Create new chat message data
+    $chatData = [
+        'sender_id' => $currentUserId,
+        'receiver_id' => $friendId,
+        'message' => $validatedData['message'],
+        'timestamp' => now()->timestamp,
+    ];
 
-        // Define Firebase database references for both user-friend and friend-user paths
+    try {
+        // Define Firebase database references
         $userFriendPath = "chats/{$currentUserId}_{$friendId}";
         $friendUserPath = "chats/{$friendId}_{$currentUserId}";
 
@@ -77,9 +79,20 @@ class FirebaseChatController extends Controller
         $this->database->getReference($friendUserPath)->push($chatData);
 
         // Broadcast the message to other users if broadcasting is enabled
-        broadcast(new MessageSent($chatData)); // Ensure the event `MessageSent` is correctly set up
+        broadcast(new MessageSent($chatData));
 
-        // Return the stored message data in the response
         return response()->json($chatData, 201);
+    } catch (\Exception $e) {
+        // Log the error for debugging purposes
+        \Log::error('Error storing message in Firebase: ' . $e->getMessage(), [
+            'exception' => $e,
+            'data' => $chatData
+        ]);
+
+        return response()->json([
+            'error' => 'Unable to send message.',
+            'message' => $e->getMessage()
+        ], 500);
     }
+}
 }
