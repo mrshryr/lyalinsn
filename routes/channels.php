@@ -16,4 +16,3 @@ Broadcast::channel('presence.chat', function ($user) {
     ];
 });
 
- 

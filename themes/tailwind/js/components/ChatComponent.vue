@@ -11,10 +11,10 @@
                         v-if="message.sender_id === currentUser.id"
                         class="p-2 ml-auto text-white bg-blue-500 rounded-lg"
                     >
-                        {{ message.text }}
+                        {{ message.message }}
                     </div>
                     <div v-else class="p-2 mr-auto bg-gray-200 rounded-lg">
-                        {{ message.text }}
+                        {{ message.message }}
                     </div>
                 </div>
             </div>

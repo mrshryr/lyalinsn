@@ -10,17 +10,18 @@ class ChatMessage extends Model
     use HasFactory;
 
     protected $fillable = [
+        'message',
         'sender_id',
         'receiver_id',
-        'text',
-        'file_url',
+        'timestamp',
     ];
- 
+
+    // Define relationships if necessary, e.g., with User model
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
     }
- 
+
     public function receiver()
     {
         return $this->belongsTo(User::class, 'receiver_id');

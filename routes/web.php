@@ -84,6 +84,10 @@ Route::post('/messages/{friend}', [FirebaseChatController::class, 'storeChatMess
 // Include authentication routes
 require __DIR__ . '/auth.php';
 
+Route::post('/broadcasting/auth', function () {
+    return Broadcast::auth(request());
+})->middleware('auth');
+
 //Route::get('/chat/{friend}', function (User $friend) {
    // return view('chat', [
     //    'friend' => $friend

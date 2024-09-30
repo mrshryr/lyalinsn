@@ -9,7 +9,11 @@
         <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
             <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                 <div class="p-6 bg-white border-b border-gray-200">
-                    <chat-component :friend="{{ $friend }}" :current-user="{{ auth()->user() }}" />
+                    @if($friend && auth()->check())
+                        <chat-component :friend="{{ $friend }}" :current-user="{{ auth()->user() }}" />
+                    @else
+                        <p class="text-red-500">User not found or you are not authenticated.</p>
+                    @endif
                 </div>
             </div>
         </div>

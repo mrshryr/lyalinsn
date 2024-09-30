@@ -14,11 +14,11 @@ class FirebaseChatController extends Controller
 
     public function __construct()
     {
-        // Initialize Firebase with service account and database URI
+        // Initialize Firebase connection with service account and database URI
         $firebase = (new Factory)
-            ->withServiceAccount(base_path('/chat-messages-3a43e-firebase-adminsdk-900c9-e71ac414a5.json'))
+            ->withServiceAccount(base_path('/chat-messages-3a43e-firebase-adminsdk-900c9-a7d2680eff.json'))
             ->withDatabaseUri('https://chat-messages-3a43e-default-rtdb.firebaseio.com/');
-
+            
         $this->database = $firebase->createDatabase();
         $this->middleware('auth');
     }
@@ -33,7 +33,7 @@ class FirebaseChatController extends Controller
 
         // Define the Firebase database reference path
         $messagesPath = "chats/{$currentUserId}_{$friendId}";
-
+        
         // Retrieve messages from Firebase
         $messages = $this->database->getReference($messagesPath)->orderByKey()->getValue();
 
@@ -43,7 +43,8 @@ class FirebaseChatController extends Controller
             $messages = $this->database->getReference($messagesPath)->orderByKey()->getValue();
         }
 
-        return response()->json(array_values($messages ?? []), 200);
+        // Return the retrieved messages in a structured JSON response
+        return response()->json($messages ?? [], 200);
     }
 
     /**
@@ -76,8 +77,9 @@ class FirebaseChatController extends Controller
         $this->database->getReference($friendUserPath)->push($chatData);
 
         // Broadcast the message to other users if broadcasting is enabled
-        broadcast(new MessageSent($chatData));
+        broadcast(new MessageSent($chatData)); // Ensure the event `MessageSent` is correctly set up
 
+        // Return the stored message data in the response
         return response()->json($chatData, 201);
     }
 }

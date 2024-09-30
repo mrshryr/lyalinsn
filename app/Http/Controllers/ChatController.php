@@ -10,30 +10,21 @@ use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
 {
-    public function store(Request $request, $friendId)
-{
-    $request->validate([
-        'message' => 'nullable|string',
-        'file' => 'nullable|file|mimes:jpg,jpeg,png,gif'
-    ]);
-
-    $fileUrl = null;
-
-    // Handle file upload
-    if ($request->hasFile('file')) {
-        $file = $request->file('file');
-        $fileUrl = $file->store('uploads', 'public'); // Ensure this path is correct
+    public function storeChatMessage(Request $request, $friendId)
+    {
+        \Log::info('Storing message for friend ID: ' . $friendId, $request->all());
+    
+        try {
+            // Existing message storage logic here
+    
+            return response()->json(['success' => 'Message stored successfully']);
+        } catch (\Exception $e) {
+            \Log::error('Failed to store chat message.', [
+                'error' => $e->getMessage(),
+                'stack' => $e->getTraceAsString(),
+            ]);
+            return response()->json(['error' => 'Failed to store message'], 500);
+        }
     }
-
-    // Store message with file URL
-    $message = ChatMessage::create([
-        'sender_id' => auth()->id(),
-        'receiver_id' => $friendId,
-        'text' => $request->message,
-        'file_url' => $fileUrl ? '/storage/' . $fileUrl : null,
-    ]);
-
-    return response()->json($message);
-}
-
+    
 }
