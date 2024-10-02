@@ -5,6 +5,10 @@ module.exports = {
         "./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php",
         "./storage/framework/views/*.php",
         "./resources/views/**/*.blade.php",
+        './resources/**/*.blade.php',
+    './resources/**/*.js',
+    './resources/**/*.vue',
+    './themes/tailwind/**/*.vue',
         "./themes/tailwind/**/*.{blade.php,js,vue,ts}",
     ],
 

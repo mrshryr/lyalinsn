@@ -45,7 +45,6 @@
 import axios from "axios";
 import { nextTick, onMounted, ref, watch } from "vue";
 
-
 const props = defineProps({
     friend: {
         type: Object,
@@ -76,40 +75,17 @@ watch(
     { deep: true }
 );
 
-
-
 const sendMessage = () => {
     if (newMessage.value.trim() !== "") {
         axios
             .post(`/messages/${props.friend.id}`, {
                 message: newMessage.value,
-                sender_id: props.currentUser.id,
             })
             .then((response) => {
-                // Clear the newMessage input
-                newMessage.value = "";
-
-                // Push the new message to the messages array without fetching again
                 messages.value.push(response.data);
-
-                // Scroll to the bottom of the messages container
-                nextTick(() => {
-                    messagesContainer.value.scrollTo({
-                        top: messagesContainer.value.scrollHeight,
-                        behavior: "smooth",
-                    });
-                });
-            })
-            .catch((error) => {
-                console.error("Error sending message:", error);
+                newMessage.value = "";
             });
     }
-};
-
-const fetchMessages = () => {
-    axios.get(`/messages/${props.friend.id}`).then((response) => {
-        messages.value = response.data;
-    });
 };
 
 const sendTypingEvent = () => {
@@ -119,18 +95,14 @@ const sendTypingEvent = () => {
 };
 
 onMounted(() => {
-    // Fetch existing messages from your backend
-    fetchMessages();
-
-    // Set up Firebase listener for new messages
-    listenForMessages((messages) => {
-        // Update the messages array with the new data
-        messages.value = Object.values(messages).sort((a, b) => a.timestamp - b.timestamp);
+    axios.get(`/messages/${props.friend.id}`).then((response) => {
+        console.log(response.data);
+        messages.value = response.data;
     });
 
     Echo.private(`chat.${props.currentUser.id}`)
-        .listen("MessageSent", (event) => {
-            messages.value.push(event.message);
+        .listen("MessageSent", (response) => {
+            messages.value.push(response.message);
         })
         .listenForWhisper("typing", (response) => {
             isFriendTyping.value = response.userID === props.friend.id;

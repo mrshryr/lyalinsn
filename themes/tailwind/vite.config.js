@@ -10,7 +10,8 @@ export default defineConfig({
         laravel({
             input: [
                 "themes/tailwind/css/app.css",
-                "themes/tailwind/js/app.js"
+                "themes/tailwind/js/app.js",
+                "themes/tailwind/js/firebase.js"
             ],
             buildDirectory: "tailwind",
         }),

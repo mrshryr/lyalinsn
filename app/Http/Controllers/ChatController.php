@@ -7,44 +7,44 @@ use App\Models\User;
 use App\Models\ChatMessage;
 use App\Events\MessageSent;
 use Illuminate\Support\Facades\Storage;
+use App\Helpers\FirebaseHelper;
 
+use Illuminate\Support\Facades\Auth;
 class ChatController extends Controller
 {
 
-    public function store(Request $request, $friendId)
+    protected $firebaseHelper;
+
+    public function __construct(FirebaseHelper $firebaseHelper)
     {
-        // Validate incoming message data
-        $request->validate([
-            'message' => 'required|string',
-            'sender_id' => 'required|exists:users,id',
-        ]);
-
-        try {
-            // Store the new message in the database
-            $message = ChatMessage::create([
-                'message' => $request->message,
-                'sender_id' => $request->sender_id,
-                'receiver_id' => $friendId, // Use the friend ID from the route
-            ]);
-
-            // Broadcast the message to other users
-            broadcast(new MessageSent($message))->toOthers();
-
-            return response()->json($message, 201);
-        } catch (\Exception $e) {
-            return response()->json(['error' => 'Unable to send message.'], 500);
-        }
+        $this->firebaseHelper = $firebaseHelper;
     }
 
-    public function index($friendId)
+    /**
+     * Retrieve old messages from the specified chat.
+     *
+     * @param Request $request
+     * @param int $friendId
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getChatMessages(Request $request, User $friend)
     {
-        // Fetch all messages between the current user and the friend
-        $messages = ChatMessage::where(function ($query) use ($friendId) {
-            $query->where('sender_id', auth()->id())->where('receiver_id', $friendId);
-        })->orWhere(function ($query) use ($friendId) {
-            $query->where('sender_id', $friendId)->where('receiver_id', auth()->id());
-        })->orderBy('created_at')->get();
+        $currentUserId = Auth::id();
+        $friendId = $friend->id;
 
-        return response()->json($messages);
+        // Define the Firebase database reference path
+        $messagesPath = "chats/{$currentUserId}_{$friendId}";
+        
+        // Retrieve messages from Firebase
+        $messages = $this->database->getReference($messagesPath)->orderByKey()->getValue();
+
+        // If no messages exist under the current path, try the reverse path
+        if (empty($messages)) {
+            $messagesPath = "chats/{$friendId}_{$currentUserId}";
+            $messages = $this->database->getReference($messagesPath)->orderByKey()->getValue();
+        }
+
+        // Return the retrieved messages in a structured JSON response
+        return response()->json($messages ?? [], 200);
     }
 }

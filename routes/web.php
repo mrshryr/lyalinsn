@@ -47,6 +47,8 @@ use App\Livewire\CategoriesList;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FirebaseChatController;
 use Kreait\Firebase\Factory;
+use Illuminate\Support\Facades\Auth;
+use App\Helpers\FirebaseHelper;
 
 
 Auth::routes();
@@ -70,64 +72,109 @@ Route::get('/dashboard', function () {
 //Route::get('/messages/{friend}', [ChatController::class, 'index']);
 /////////////
 
-
+// Chat view route
 Route::get('/chat/{friend}', function (User $friend) {
-    // Return the chat view, passing the friend object
-    return view('chat', [
-        'friend' => $friend
-    ]);
+    return view('chat', ['friend' => $friend]);
 })->middleware(['auth'])->name('chat');
+
+// Get messages between the authenticated user and a friend
+//Route::get('/messages/{friend}', function (User $friend) {
+   // $firebase = (new Factory)
+      //  ->withServiceAccount(base_path('/messages-f341a-firebase-adminsdk-yzmuq-4f4b03f016.json'))
+       // ->withDatabaseUri('https://messages-f341a-default-rtdb.asia-southeast1.firebasedatabase.app/')
+       // ->createDatabase();
+
+          // Determine a consistent chat path based on user IDs
+         // $chatId = auth()->id() < $friend->id ? auth()->id() . '_' . $friend->id : $friend->id . '_' . auth()->id();
+         // $messagesRef = $firebase->getReference('chat-messages/' . $chatId);
+          
+          // Retrieve messages ordered by timestamp
+         // $messages = $messagesRef->orderByChild('message')->getValue();
+      
+        //  return response()->json($messages);
+     // })->middleware(['auth']);
+
+// Send a message to the specified friend
+Route::post('/messages/{friend}', function (User $friend) {
+    $firebase = (new Factory)
+    ->withServiceAccount(base_path('/messages-f341a-firebase-adminsdk-yzmuq-4f4b03f016.json'))
+    ->withDatabaseUri('https://messages-f341a-default-rtdb.asia-southeast1.firebasedatabase.app/')
+        ->createDatabase();
+
+        $currentUserId = auth()->id();
+        $friendId = $friend->id;
+        $chatId = $currentUserId < $friendId ? "{$currentUserId}_{$friendId}" : "{$friendId}_{$currentUserId}";
+    
+        // Define the Firebase database reference path
+        $messagesRef = $firebase->getReference('chat-messages/' . $chatId);
+    
+        // Create a new message payload
+        $newMessage = [
+            'sender_id' => $currentUserId,
+            'receiver_id' => $friendId,
+            'message' => request('message'),
+            'timestamp' => time()
+        ];
+    
+        // Push the new message to Firebase
+        $messagesRef->push($newMessage);
+    
+        // Return the new message in a JSON response
+        return response()->json($newMessage);
+    })->middleware(['auth']);
+require __DIR__ . '/auth.php';
+
 
 // Retrieve all chat messages between the current user and a friend from Firebase
 Route::get('/messages/{friend}', [FirebaseChatController::class, 'getChatMessages'])
-    ->middleware(['auth']);
+->middleware(['auth']);
 
 // Store a new chat message in Firebase and broadcast it to other users
-Route::post('/messages/{friend}', [FirebaseChatController::class, 'storeChatMessage'])
-    ->middleware(['auth']);
+//Route::post('/messages/{friend}', [FirebaseChatController::class, 'storeChatMessage'])
+//->middleware(['auth']);
 
 // Include authentication routes
-require __DIR__ . '/auth.php';
+//Route::get('/messages/{friendId}', [ChatController::class, 'getMessages']);
 
-Route::post('/broadcasting/auth', function () {
-    return Broadcast::auth(request());
-})->middleware('auth');
+//Route::post('/broadcasting/auth', function () {
+  //  return Broadcast::auth(request());
+//})->middleware('auth');
 
 //Route::get('/chat/{friend}', function (User $friend) {
-   // return view('chat', [
-    //    'friend' => $friend
-    //]);
+// return view('chat', [
+//    'friend' => $friend
+//]);
 //})->middleware(['auth'])->name('chat');
 
 //Route::get('/messages/{friend}', function (User $friend) {
-    //return ChatMessage::query()
-       // ->where(function ($query) use ($friend) {
-        //    $query->where('sender_id', auth()->id())
-          //      ->where('receiver_id', $friend->id);
-      //  })
-     //   ->orWhere(function ($query) use ($friend) {
-      //      $query->where('sender_id', $friend->id)
-      //          ->where('receiver_id', auth()->id());
-      //  })
-      // ->with(['sender', 'receiver'])
-      // ->orderBy('id', 'asc')
-      // ->get();
+//return ChatMessage::query()
+// ->where(function ($query) use ($friend) {
+//    $query->where('sender_id', auth()->id())
+//      ->where('receiver_id', $friend->id);
+//  })
+//   ->orWhere(function ($query) use ($friend) {
+//      $query->where('sender_id', $friend->id)
+//          ->where('receiver_id', auth()->id());
+//  })
+// ->with(['sender', 'receiver'])
+// ->orderBy('id', 'asc')
+// ->get();
 //})->middleware(['auth']);
 
 //Route::post('/messages/{friend}', function (User $friend) {
- //   $message = ChatMessage::create([
-  //      'sender_id' => auth()->id(),
-  //      'receiver_id' => $friend->id,
-  //      'text' => request()->input('message')
-  //  ]);
+//   $message = ChatMessage::create([
+//      'sender_id' => auth()->id(),
+//      'receiver_id' => $friend->id,
+//      'text' => request()->input('message')
+//  ]);
 
-  //  broadcast(new MessageSent($message));
+//  broadcast(new MessageSent($message));
 
- //   return  $message;
+//   return  $message;
 //});
 
 //Route::post('/messages/{friend}', [ChatController::class, 'store'])
-  //  ->middleware(['auth']);
+//  ->middleware(['auth']);
 
 
 
@@ -220,7 +267,7 @@ Route::get('/ss', function () {
 
 //Route::get('/admin', function () {
 
-    //return "admin panel";
+//return "admin panel";
 //})->middleware(CheckRoleMiddleware::class);
 
 
